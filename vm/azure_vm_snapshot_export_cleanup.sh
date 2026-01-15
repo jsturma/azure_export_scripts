@@ -59,7 +59,11 @@ die() {
 }
 
 need_cmd() {
-  command -v "$1" >/dev/null 2>&1 || die "Missing required command: $1"
+  (("$#" > 0)) || die "need_cmd: at least one command name is required"
+  local cmd
+  for cmd in "$@"; do
+    command -v "$cmd" >/dev/null 2>&1 || die "Missing required command: $cmd"
+  done
 }
 
 SUBSCRIPTION=""
@@ -93,9 +97,7 @@ done
 [[ -n "$VM_NAME" ]] || die "--vm-name is required"
 [[ -n "$DEST_DIR" ]] || die "--dest-dir is required"
 
-need_cmd az
-need_cmd azcopy
-need_cmd jq
+need_cmd az azcopy jq
 
 if [[ ! -d "$DEST_DIR" ]]; then
   die "--dest-dir does not exist or is not a directory: $DEST_DIR"

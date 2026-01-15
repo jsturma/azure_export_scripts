@@ -10,6 +10,7 @@ set -euo pipefail
 # Requirements:
 #   - Azure CLI (`az`) authenticated (`az login`) and with access to the target subscription.
 #   - AzCopy v10+ (`azcopy`) installed and in PATH.
+#   - jq (`jq`) installed and in PATH.
 #
 
 print_usage() {
@@ -51,7 +52,11 @@ die() {
 }
 
 need_cmd() {
-  command -v "$1" >/dev/null 2>&1 || die "Missing required command: $1"
+  (("$#" > 0)) || die "need_cmd: at least one command name is required"
+  local cmd
+  for cmd in "$@"; do
+    command -v "$cmd" >/dev/null 2>&1 || die "Missing required command: $cmd"
+  done
 }
 
 SUBSCRIPTION=""
@@ -91,8 +96,7 @@ if [[ -z "$DISK_NAME" && -z "$DISK_ID" ]]; then
   die "One of --disk-name or --disk-id is required"
 fi
 
-need_cmd az
-need_cmd azcopy
+need_cmd az azcopy jq
 
 if [[ ! -d "$DEST_DIR" ]]; then
   die "--dest-dir does not exist or is not a directory: $DEST_DIR"
